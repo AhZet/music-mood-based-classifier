@@ -39,9 +39,18 @@ logger = get_logger(__name__)
 # ==== Optuna Verbosity ====
 optuna.logging.set_verbosity(optuna.logging.WARNING)
 
+# ==== Warning Filters ====
+import warnings
+warnings.filterwarnings(
+    "ignore",
+    message="X does not have valid feature names",
+    category=UserWarning,
+)
+
+
 # ==== Constants ====
 # Minimum number of Optuna trials for hyperparameter search.
-MIN_OPTUNA_TRIALS: int = 50
+MIN_OPTUNA_TRIALS: int = 20
 # Scoring metrics used in cross-validation.
 CV_SCORING: Dict[str, str] = {
     "accuracy": "accuracy",
@@ -104,13 +113,12 @@ def get_candidate_models() -> Dict[str, Any]:
         ),
     }
 
-    if LGBM_AVAILABLE:
-        models["LightGBM"] = lgb.LGBMClassifier(
-            n_estimators=200,
-            random_state=RANDOM_SEED,
-            n_jobs=N_JOBS,
-            verbosity=LGBM_VERBOSITY,
-        )
+    if LGBM_AVAILABLE:models["LightGBM"] = lgb.LGBMClassifier(
+        n_estimators=200,
+        random_state=RANDOM_SEED,
+        n_jobs=N_JOBS,
+        verbosity=LGBM_VERBOSITY,
+    )
     else:
         models["Gradient Boosting"] = GradientBoostingClassifier(
             n_estimators=100,
@@ -762,3 +770,4 @@ if __name__ == "__main__":
     save_model(final_model)
 
     write_model_selection_report(cv_results, best_name, best_params, baseline_f1, tuned_f1)
+    
